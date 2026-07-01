@@ -82,7 +82,7 @@ python -m unittest tests/test_pipeline.py
 
 ---
 
-## 💡 System Design Highlights for the Interview
+## 💡 System Design Highlights
 
 - **Why Flask instead of Streamlit?**: 
   - *Brand Alignment*: Streamlit locks layouts into rigid, recognizable layouts that look identical. Flask enables 100% control over the HTML structure, typography, and styling variables, allowing us to align color palettes and layouts directly with Eightfold's branding.
