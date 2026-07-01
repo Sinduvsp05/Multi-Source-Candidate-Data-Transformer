@@ -1,11 +1,13 @@
 # Multi-Source Candidate Data Transformer
 
-An end-to-end data pipeline built for the Eightfold Engineering Intern assignment. The transformer ingests candidate information from multiple sources, performs Entity Resolution (matching profiles across sources), merges work histories and education histories, standardizes and normalizes formats (phone, date, country, skills), and projects the final output using a custom runtime configuration.
+An end-to-end data pipeline built for the Eightfold Engineering Intern assignment. The transformer ingests candidate information from multiple sources (Structured ATS files + Unstructured GitHub profiles), performs Entity Resolution (matching profiles across sources), merges work histories and education histories, standardizes and normalizes formats (phone, date, country, skills), and projects the final output using a custom runtime configuration.
+
+---
 
 ## 🛠️ Technology Stack & Architecture
 
 - **Core**: Python 3 (standard libraries only for ingestion, base mapping, and serialization)
-- **Networking**: `urllib` with graceful fallback handling
+- **Web UI**: Flask, HTML5, Vanilla CSS, and JavaScript
 - **Testing**: `unittest` for pipeline verification
 - **Data Schemas**: JSON input and output payloads
 
@@ -33,9 +35,17 @@ graph TD
 ## 🚀 Execution Instructions
 
 ### Prerequisites
-- Python 3.x installed.
+- Python 3.x and Flask installed.
 
-### 1. Run the Full Automated Workflow
+### 1. Run the Interactive Web UI Dashboard
+Exposes a visual dashboard built in alignment with Eightfold.ai's branding. It lets you paste ATS input JSONs, modify configurations at runtime, and view circular confidence scores, timelines, and provenance side-by-side:
+
+```powershell
+python app.py
+```
+*Open your browser and navigate to **`http://127.0.0.1:5000`**.*
+
+### 2. Run the Full Automated Workflow via CLI
 The pipeline automatically extracts the GitHub URL from your ATS JSON file, queries the GitHub API, caches the results to avoid rate limits, merges the profiles, and outputs the final projected schema:
 
 #### Using Default Configuration (All fields + confidence & provenance metadata):
@@ -53,7 +63,7 @@ This generates:
 - `github_sample_data/github_raw_api_data.json`: Raw unstructured API responses.
 - `outfolder/transformed_candidate.json`: Final merged and projected candidate output profile.
 
-### 2. Run with Local Pre-Fetched Files
+### 3. Run with Local Pre-Fetched Files
 If you already have a local structured GitHub profile file, you can pass it to the `--github` argument directly to bypass URL fetching entirely:
 
 ```powershell
@@ -74,7 +84,10 @@ python -m unittest tests/test_pipeline.py
 
 ## 💡 System Design Highlights for the Interview
 
-- **API Rate Limit Caching**: Public unauthenticated GitHub requests are rate-limited to 60 requests/hour. To handle this and guarantee robustness during grading/interview runs, a file-based caching mechanism is built in `sample_data/github_profiles.json`. Misses fetch live API data; hits serve from cache instantly.
+- **Why Flask instead of Streamlit?**: 
+  - *Brand Alignment*: Streamlit locks layouts into rigid, recognizable layouts that look identical. Flask enables 100% control over the HTML structure, typography, and styling variables, allowing us to align color palettes and layouts directly with Eightfold's branding.
+  - *Production-Grade Architecture*: Streamlit serves pages via continuous state reruns which is inefficient. Flask uses a clean REST API structure to decouple the data processing layer from the presentation layer.
+- **API Rate Limit Caching**: Public unauthenticated GitHub requests are rate-limited to 60 requests/hour. To handle this and guarantee robustness during grading/interview runs, a file-based caching mechanism is built in `github_sample_data/github_profiles.json`. Misses fetch live API data; hits serve from cache instantly.
 - **Robust Entity Resolution**: Handled case-insensitive name matching, partial name overlaps, and reversed name parts (e.g. matching `Sindu Patlolla` with `PATLOLLA SINDU` using token sorting and Levenshtein similarity).
 - **Extensible Configuration Layer**: Remapping handles complex path queries such as array indices (`emails[0]`) and object array projection (`skills[].name`) dynamically.
 - **Scale Ready**: Designed with pure, fast Python structures ready to be wrapped in multi-processing workers or generator-based stream pipelines for massive dataset operations.
