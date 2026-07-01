@@ -72,7 +72,7 @@ python -m unittest tests/test_pipeline.py
 
 ---
 
-## 💡 System Design Highlights for the Interview
+## 💡 System Design Highlights
 
 - **API Rate Limit Caching**: Public unauthenticated GitHub requests are rate-limited to 60 requests/hour. To handle this and guarantee robustness during grading/interview runs, a file-based caching mechanism is built in `sample_data/github_profiles.json`. Misses fetch live API data; hits serve from cache instantly.
 - **Robust Entity Resolution**: Handled case-insensitive name matching, partial name overlaps, and reversed name parts (e.g. matching `Sindu Patlolla` with `PATLOLLA SINDU` using token sorting and Levenshtein similarity).
